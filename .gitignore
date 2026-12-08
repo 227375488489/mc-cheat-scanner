@@ -1,0 +1,5 @@
+/target
+*.pdb
+*.ilk
+CheatScan_*.txt
+CheatScan_*.json

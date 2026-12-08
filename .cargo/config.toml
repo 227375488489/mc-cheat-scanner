@@ -1,0 +1,3 @@
+[target.x86_64-pc-windows-msvc]
+# Статический CRT: exe не требует установленного Visual C++ Redistributable.
+rustflags = ["-C", "target-feature=+crt-static"]
