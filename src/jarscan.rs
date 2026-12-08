@@ -380,7 +380,7 @@ pub fn analyze_jar(path: &Path) -> JarAnalysis {
             path_str.clone(),
             detail,
         ));
-    } else if a.high_conf() >= 3 || (a.high_conf() >= 1 && a.strong.len() >= 4) {
+    } else if a.high_conf() >= 4 || (a.high_conf() >= 3 && a.strong.len() >= 8) {
         a.findings.push(Finding::new(
             Sev::High,
             "Моды",
@@ -395,7 +395,9 @@ pub fn analyze_jar(path: &Path) -> JarAnalysis {
                 hash_note
             ),
         ));
-    } else if a.high_conf() >= 1 || a.strong.len() >= 6 || a.weak.len() >= 10 {
+    } else if (a.high_conf() >= 3 && (a.strong.len() >= 4 || a.weak.len() >= 8))
+        || a.strong.len() >= 10
+    {
         a.findings.push(Finding::new(
             Sev::Medium,
             "Моды",
@@ -425,7 +427,7 @@ pub fn analyze_jar(path: &Path) -> JarAnalysis {
             path_str.clone(),
             format!("Признаки: {}.", a.flags.join("; ")),
         ));
-    } else if a.mod_id.is_none() && a.flags.iter().any(|f| f.contains("нативная DLL")) {
+    } else if !server_plugin && a.mod_id.is_none() && a.flags.iter().any(|f| f.contains("нативная DLL")) {
         a.findings.push(Finding::new(
             Sev::Medium,
             "Моды",

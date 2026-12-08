@@ -936,10 +936,14 @@ fn check_processes(ctx: &Ctx, java_procs: &[(u32, String)], stats: &mut Stats) {
         }
     }
 
-    // Java-процессы: командная строка и javaagent
+    // Java-процессы: командная строка и javaagent (только сама игра)
     for (pid, cmd) in java_procs {
         if ctx.stopped() {
             break;
+        }
+        let cmd_l = cmd.to_ascii_lowercase();
+        if !cmd_l.contains("minecraft") && !cmd_l.contains("lwjgl") {
+            continue;
         }
         let clients = signatures::clients_in_text(cmd);
         if !clients.is_empty() {
@@ -1010,7 +1014,13 @@ fn check_processes(ctx: &Ctx, java_procs: &[(u32, String)], stats: &mut Stats) {
                         if hits.strong.is_empty() { "не найдены".to_string() } else { hits.strong.join(", ") }
                     ),
                 ));
-            } else if hits.strong.len() >= 4 {
+            } else if hits
+                .strong
+                .iter()
+                .filter(|m| signatures::HIGH_CONF_MODULES.contains(&m.as_str()))
+                .count()
+                >= 4
+            {
                 ctx.finding(Finding::new(
                     Sev::Medium,
                     "Память",
